@@ -1,5 +1,8 @@
+import 'dart:convert';
 import 'dart:js_interop';
 import 'package:web/web.dart' as web;
+
+const String _storageKey = 'alhayat_hospital_state_v1';
 
 class Doctor {
   String id;
@@ -17,6 +20,24 @@ class Doctor {
     required this.fee,
     required this.photo,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'specialty': specialty,
+        'salary': salary,
+        'fee': fee,
+        'photo': photo,
+      };
+
+  factory Doctor.fromJson(Map<String, dynamic> json) => Doctor(
+        id: (json['id'] ?? '').toString(),
+        name: (json['name'] ?? '').toString(),
+        specialty: (json['specialty'] ?? 'عيادة العظمية').toString(),
+        salary: (json['salary'] as num?)?.toDouble() ?? 2500,
+        fee: (json['fee'] as num?)?.toDouble() ?? 50,
+        photo: (json['photo'] ?? '').toString(),
+      );
 }
 
 class Patient {
@@ -35,6 +56,24 @@ class Patient {
     required this.condition,
     required this.photo,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'age': age,
+        'doctorId': doctorId,
+        'condition': condition,
+        'photo': photo,
+      };
+
+  factory Patient.fromJson(Map<String, dynamic> json) => Patient(
+        id: (json['id'] ?? '').toString(),
+        name: (json['name'] ?? '').toString(),
+        age: (json['age'] as num?)?.toInt() ?? 25,
+        doctorId: (json['doctorId'] ?? '').toString(),
+        condition: (json['condition'] ?? 'مراجعة عامة').toString(),
+        photo: (json['photo'] ?? '').toString(),
+      );
 }
 
 class Appointment {
@@ -51,6 +90,22 @@ class Appointment {
     required this.date,
     required this.time,
   });
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'patientId': patientId,
+        'doctorId': doctorId,
+        'date': date,
+        'time': time,
+      };
+
+  factory Appointment.fromJson(Map<String, dynamic> json) => Appointment(
+        id: (json['id'] ?? '').toString(),
+        patientId: (json['patientId'] ?? '').toString(),
+        doctorId: (json['doctorId'] ?? '').toString(),
+        date: (json['date'] ?? '').toString(),
+        time: (json['time'] ?? '').toString(),
+      );
 }
 
 final Map<String, String> specialtyImages = {
@@ -69,84 +124,88 @@ final Map<String, String> specialtyImages = {
 const String defaultPatientPhoto =
     'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=600&q=80';
 
-List<Doctor> doctors = [
-  Doctor(
-    id: 'd1',
-    name: 'د. أحمد العلي',
-    specialty: 'عيادة العظمية',
-    salary: 2800,
-    fee: 60,
-    photo:
-        'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=700&q=80',
-  ),
-  Doctor(
-    id: 'd2',
-    name: 'د. سارة منصور',
-    specialty: 'عيادة القلبية',
-    salary: 3400,
-    fee: 80,
-    photo:
-        'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=80',
-  ),
-  Doctor(
-    id: 'd3',
-    name: 'د. محمود الحسن',
-    specialty: 'عيادة الأطفال',
-    salary: 2400,
-    fee: 45,
-    photo:
-        'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=700&q=80',
-  ),
-];
+List<Doctor> _seedDoctors() => [
+      Doctor(
+        id: 'd1',
+        name: 'د. أحمد العلي',
+        specialty: 'عيادة العظمية',
+        salary: 2800,
+        fee: 60,
+        photo:
+            'https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?auto=format&fit=crop&w=700&q=80',
+      ),
+      Doctor(
+        id: 'd2',
+        name: 'د. سارة منصور',
+        specialty: 'عيادة القلبية',
+        salary: 3400,
+        fee: 80,
+        photo:
+            'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=700&q=80',
+      ),
+      Doctor(
+        id: 'd3',
+        name: 'د. محمود الحسن',
+        specialty: 'عيادة الأطفال',
+        salary: 2400,
+        fee: 45,
+        photo:
+            'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=700&q=80',
+      ),
+    ];
 
-List<Patient> patients = [
-  Patient(
-    id: 'p1',
-    name: 'رامي يوسف',
-    age: 29,
-    doctorId: 'd1',
-    condition: 'كسر في الكاحل',
-    photo:
-        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
-  ),
-  Patient(
-    id: 'p2',
-    name: 'نور الهدى',
-    age: 41,
-    doctorId: 'd1',
-    condition: 'آلام أسفل الظهر',
-    photo:
-        'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
-  ),
-  Patient(
-    id: 'p3',
-    name: 'خالد درويش',
-    age: 54,
-    doctorId: 'd2',
-    condition: 'متابعة ضغط الدم',
-    photo:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
-  ),
-  Patient(
-    id: 'p4',
-    name: 'جنى الصغير',
-    age: 7,
-    doctorId: 'd3',
-    condition: 'نزلة برد وحرارة',
-    photo:
-        'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
-  ),
-];
+List<Patient> _seedPatients() => [
+      Patient(
+        id: 'p1',
+        name: 'رامي يوسف',
+        age: 29,
+        doctorId: 'd1',
+        condition: 'كسر في الكاحل',
+        photo:
+            'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+      ),
+      Patient(
+        id: 'p2',
+        name: 'نور الهدى',
+        age: 41,
+        doctorId: 'd1',
+        condition: 'آلام أسفل الظهر',
+        photo:
+            'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=600&q=80',
+      ),
+      Patient(
+        id: 'p3',
+        name: 'خالد درويش',
+        age: 54,
+        doctorId: 'd2',
+        condition: 'متابعة ضغط الدم',
+        photo:
+            'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80',
+      ),
+      Patient(
+        id: 'p4',
+        name: 'جنى الصغير',
+        age: 7,
+        doctorId: 'd3',
+        condition: 'نزلة برد وحرارة',
+        photo:
+            'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=600&q=80',
+      ),
+    ];
 
-List<Appointment> appointments = [
-  Appointment(
-    id: 'a1',
-    patientId: 'p1',
-    doctorId: 'd1',
-    date: '2026-12-12',
-    time: '11:00',
-  ),
-];
+List<Appointment> _seedAppointments() => [
+      Appointment(
+        id: 'a1',
+        patientId: 'p1',
+        doctorId: 'd1',
+        date: '2026-12-12',
+        time: '11:00',
+      ),
+    ];
+
+List<Doctor> doctors = [];
+List<Patient> patients = [];
+List<Appointment> appointments = [];
 
 String activeTab = 'doctors';
 String selectedClinicFilter = 'ALL';
@@ -157,7 +216,71 @@ String nextId(String prefix) {
   return '${prefix}_$_idCounter';
 }
 
-web.HTMLElement? el(String id) => web.document.getElementById(id) as web.HTMLElement?;
+void saveToLocalStorage() {
+  try {
+    final payload = jsonEncode({
+      'idCounter': _idCounter,
+      'doctors': doctors.map((d) => d.toJson()).toList(),
+      'patients': patients.map((p) => p.toJson()).toList(),
+      'appointments': appointments.map((a) => a.toJson()).toList(),
+    });
+    web.window.localStorage.setItem(_storageKey, payload);
+  } catch (_) {
+    // تجاهل أي خطأ في بيئات تمنع الوصول إلى localStorage
+  }
+}
+
+void loadFromLocalStorage() {
+  try {
+    final raw = web.window.localStorage.getItem(_storageKey);
+    if (raw == null || raw.trim().isEmpty) {
+      doctors = _seedDoctors();
+      patients = _seedPatients();
+      appointments = _seedAppointments();
+      saveToLocalStorage();
+      return;
+    }
+
+    final decoded = jsonDecode(raw);
+    if (decoded is! Map<String, dynamic>) {
+      throw const FormatException('Invalid state format');
+    }
+
+    _idCounter = (decoded['idCounter'] as num?)?.toInt() ?? 100;
+
+    final rawDocs = decoded['doctors'];
+    doctors = rawDocs is List
+        ? rawDocs
+            .whereType>()
+            .map(Doctor.fromJson)
+            .toList()
+        : _seedDoctors();
+
+    final rawPats = decoded['patients'];
+    patients = rawPats is List
+        ? rawPats
+            .whereType>()
+            .map(Patient.fromJson)
+            .toList()
+        : _seedPatients();
+
+    final rawAppts = decoded['appointments'];
+    appointments = rawAppts is List
+        ? rawAppts
+            .whereType>()
+            .map(Appointment.fromJson)
+            .toList()
+        : _seedAppointments();
+  } catch (_) {
+    doctors = _seedDoctors();
+    patients = _seedPatients();
+    appointments = _seedAppointments();
+    saveToLocalStorage();
+  }
+}
+
+web.HTMLElement? el(String id) =>
+    web.document.getElementById(id) as web.HTMLElement?;
 
 web.HTMLInputElement? inputEl(String id) =>
     web.document.getElementById(id) as web.HTMLInputElement?;
@@ -333,7 +456,8 @@ void saveDoctor() {
   final editId = inputEl('doc-edit-id')?.value.trim() ?? '';
   final name = inputEl('doc-name')?.value.trim() ?? '';
   final specialty = selectEl('doc-specialty')?.value ?? 'عيادة العظمية';
-  final salary = double.tryParse(inputEl('doc-salary')?.value.trim() ?? '') ?? 2500;
+  final salary =
+      double.tryParse(inputEl('doc-salary')?.value.trim() ?? '') ?? 2500;
   final fee = double.tryParse(inputEl('doc-fee')?.value.trim() ?? '') ?? 50;
   var photo = inputEl('doc-photo')?.value.trim() ?? '';
 
@@ -355,7 +479,8 @@ void saveDoctor() {
       existing.salary = salary;
       existing.fee = fee;
       existing.photo = photo;
-      showToast('تم تعديل بيانات الدكتور بنجاح');
+      saveToLocalStorage();
+      showToast('تم تعديل بيانات الدكتور وحفظها');
     }
   } else {
     doctors.add(
@@ -368,7 +493,8 @@ void saveDoctor() {
         photo: photo,
       ),
     );
-    showToast('تمت إضافة الدكتور إلى مشفى الحياة');
+    saveToLocalStorage();
+    showToast('تمت إضافة الدكتور وحفظه تلقائياً');
   }
 
   resetDoctorForm();
@@ -379,7 +505,8 @@ void deleteDoctor(String id) {
   doctors.removeWhere((d) => d.id == id);
   patients.removeWhere((p) => p.doctorId == id);
   appointments.removeWhere((a) => a.doctorId == id);
-  showToast('تم حذف الدكتور وبياناته المرتبطة');
+  saveToLocalStorage();
+  showToast('تم حذف الدكتور وتحديث التخزين');
   renderAll();
 }
 
@@ -389,7 +516,9 @@ void renderPatients() {
     final prev = docSelect.value;
     final opts = StringBuffer();
     for (final d in doctors) {
-      opts.write('<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.specialty)})</option>');
+      opts.write(
+        '<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.specialty)})</option>',
+      );
     }
     docSelect.innerHTML = opts.toString().toJS;
     if (prev.isNotEmpty && findDoctor(prev) != null) {
@@ -478,7 +607,8 @@ void savePatient() {
   final editId = inputEl('pat-edit-id')?.value.trim() ?? '';
   final name = inputEl('pat-name')?.value.trim() ?? '';
   final age = int.tryParse(inputEl('pat-age')?.value.trim() ?? '') ?? 25;
-  final doctorId = selectEl('pat-doctor')?.value ?? (doctors.isNotEmpty ? doctors.first.id : '');
+  final doctorId =
+      selectEl('pat-doctor')?.value ?? (doctors.isNotEmpty ? doctors.first.id : '');
   final condition = inputEl('pat-condition')?.value.trim() ?? 'مراجعة عامة';
   var photo = inputEl('pat-photo')?.value.trim() ?? '';
 
@@ -499,7 +629,8 @@ void savePatient() {
       existing.doctorId = doctorId;
       existing.condition = condition;
       existing.photo = photo;
-      showToast('تم تعديل بيانات المريض');
+      saveToLocalStorage();
+      showToast('تم تعديل بيانات المريض وحفظها');
     }
   } else {
     patients.add(
@@ -512,7 +643,8 @@ void savePatient() {
         photo: photo,
       ),
     );
-    showToast('تم تسجيل المريض وتحديث عدّاد الدكتور');
+    saveToLocalStorage();
+    showToast('تم تسجيل المريض وحفظه تلقائياً');
   }
 
   resetPatientForm();
@@ -522,7 +654,8 @@ void savePatient() {
 void deletePatient(String id) {
   patients.removeWhere((p) => p.id == id);
   appointments.removeWhere((a) => a.patientId == id);
-  showToast('تم حذف المريض');
+  saveToLocalStorage();
+  showToast('تم حذف المريض وتحديث التخزين');
   renderAll();
 }
 
@@ -540,7 +673,9 @@ void renderAppointmentDropdowns() {
   if (docSelect != null) {
     final buf = StringBuffer();
     for (final d in doctors) {
-      buf.write('<option value="${esc(d.id)}">${esc(d.name)} - ${esc(d.specialty)}</option>');
+      buf.write(
+        '<option value="${esc(d.id)}">${esc(d.name)} - ${esc(d.specialty)}</option>',
+      );
     }
     docSelect.innerHTML = buf.toString().toJS;
   }
@@ -570,6 +705,7 @@ void bookAppointment() {
     time: time,
   );
   appointments.add(appt);
+  saveToLocalStorage();
 
   final pat = findPatient(patientId);
   final doc = findDoctor(doctorId);
@@ -578,7 +714,7 @@ void bookAppointment() {
   if (box != null) {
     box.style.display = 'block';
     box.innerHTML = '''
-      ✅ تم تأكيد حجز الموعد بنجاح! <br/>
+      ✅ تم تأكيد حجز الموعد وحفظه! <br/>
       المريض: <b>${esc(pat?.name ?? '')}</b> |
       الدكتور: <b>${esc(doc?.name ?? '')}</b> |
       موعد الحجز: <b>$date الساعة $time</b>
@@ -620,7 +756,8 @@ void renderAppointments() {
       'click',
       ((web.Event _) {
         appointments.removeWhere((a) => a.id == id);
-        showToast('تم إلغاء الموعد');
+        saveToLocalStorage();
+        showToast('تم إلغاء الموعد وتحديث التخزين');
         renderAll();
       }).toJS,
     );
@@ -715,7 +852,8 @@ void setupLoginAndNavigation() {
         renderAll();
         showToast('أهلاً بك في مشفى الحياة');
       } else if (err != null) {
-        err.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة (استخدم admin / 1234)';
+        err.textContent =
+            'اسم المستخدم أو كلمة المرور غير صحيحة (استخدم admin / 1234)';
         err.style.display = 'block';
       }
     }).toJS,
@@ -784,5 +922,6 @@ void setupLoginAndNavigation() {
 }
 
 void main() {
+  loadFromLocalStorage();
   setupLoginAndNavigation();
 }
