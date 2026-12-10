@@ -32,7 +32,6 @@
       min-height: 100vh;
     }
 
-    /* صفحة تسجيل الدخول */
     #login-screen {
       min-height: 100vh;
       display: flex;
@@ -140,7 +139,6 @@
     .btn-danger { background: #ffe4e6; color: var(--danger); }
     .btn-outline { background: #f1f5f9; color: var(--text); border: 1px solid var(--border); }
 
-    /* التطبيق الرئيسي بعد تسجيل الدخول */
     #app-screen { display: none; padding-bottom: 50px; }
 
     .topbar {
@@ -342,7 +340,6 @@
 </head>
 <body>
 
-  <!-- 1. صفحة تسجيل الدخول -->
   <section id="login-screen">
     <div class="login-card">
       <div class="login-visual">
@@ -385,7 +382,6 @@
     </div>
   </section>
 
-  <!-- 2. الواجهة الرئيسية بعد تسجيل الدخول -->
   <section id="app-screen">
     <header class="topbar">
       <div class="hospital-header">
@@ -401,4 +397,26 @@
         </div>
       </div>
 
-      <nav class
+      <nav class="nav-tabs">
+        <button class="nav-btn active" type="button" data-tab="doctors">👨‍⚕️ العيادات والأطباء</button>
+        <button class="nav-btn" type="button" data-tab="patients">🧑‍🤝‍🧑 المرضى</button>
+        <button class="nav-btn" type="button" data-tab="appointments">📅 حجز المواعيد</button>
+        <button class="nav-btn" type="button" data-tab="accounting">💰 المحاسبة والأرباح</button>
+      </nav>
+
+      <button id="logout-btn" type="button" class="btn btn-danger">تسجيل خروج</button>
+    </header>
+
+    <div class="container">
+      <div class="hero-banner">
+        <div>
+          <span class="pill" style="background:rgba(255,255,255,0.2); color:#fff;">✨ نظام مشفى الحياة الذكي</span>
+          <h1 style="margin:6px 0 10px; font-size:28px;">أهلاً بك في مشفى الحياة</h1>
+          <p style="margin:0; opacity:0.92; line-height:1.7;">
+            إدارة شاملة للعيادات والاختصاصات الطبية، متابعة عدد مرضى كل طبيب بدقة، حجز المواعيد مع عرض توقيت الموعد مباشرة، وتقارير مالية واضحة للأرباح والرواتب والمعاينات.
+          </p>
+        </div>
+        <img
+          src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=800&q=80"
+          alt="واجهة مشفى الحياة"
+          onerror="this.src='
