@@ -845,7 +845,7 @@ void setupLoginAndNavigation() {
       final pass = inputEl('login-pass')?.value.trim() ?? '';
       final err = el('login-error');
 
-      if (user == 'admin' && pass == '1234') {
+      if (user == 'mohammad' && pass == '0000') {
         err?.style.display = 'none';
         el('login-screen')?.style.display = 'none';
         el('app-screen')?.style.display = 'block';
